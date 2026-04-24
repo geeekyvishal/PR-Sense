@@ -1,0 +1,171 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String         @id @default(uuid())
+  clerkId        String         @unique
+  email          String         @unique
+  name           String?
+  avatarUrl      String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  settings       Settings?
+  subscription   Subscription?
+  installations  GitHubInstallation[]
+  usageLogs      UsageLog[]
+}
+
+model Settings {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  aiProvider          String   @default("OPENAI") // OPENAI, GROQ, GEMINI
+  aiModel             String   @default("gpt-4o")
+  reviewTone          String   @default("professional") // professional, strict, friendly
+  strictnessLevel     String   @default("medium") // low, medium, high
+  maxCommentsPerPR    Int      @default(10)
+  
+  emailAlerts         Boolean  @default(true)
+  slackWebhookUrl     String?
+  weeklyReports       Boolean  @default(true)
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Subscription {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String?  @unique
+  stripeSubscriptionId String?  @unique
+  plan                 String   @default("FREE") // FREE, PRO, TEAM
+  status               String   @default("active") // active, canceled, past_due
+  currentPeriodEnd     DateTime?
+  
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model GitHubInstallation {
+  id               String       @id @default(uuid())
+  installationId   Int          @unique
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountLogin     String
+  accountId        Int
+  accountType      String       // User or Organization
+  accountAvatarUrl String?
+  
+  repositories     Repository[]
+  
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model Repository {
+  id               String             @id @default(uuid())
+  githubId         Int                @unique
+  name             String
+  fullName         String             @unique
+  private          Boolean            @default(false)
+  url              String
+  installationId   String
+  installation     GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  
+  aiReviewEnabled  Boolean            @default(true)
+  reviewSensitivity String           @default("medium") // low, medium, high
+  
+  pullRequests     PullRequest[]
+  
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+model PullRequest {
+  id               String       @id @default(uuid())
+  githubId         Int          @unique
+  repositoryId     String
+  repository       Repository   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  number           Int
+  title            String
+  state            String       // open, closed, merged
+  authorLogin      String
+  authorAvatarUrl  String?
+  
+  reviewReports    ReviewReport[]
+  comments         Comment[]
+  
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([repositoryId, number])
+}
+
+model ReviewReport {
+  id               String       @id @default(uuid())
+  pullRequestId    String
+  pullRequest      PullRequest  @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+  commitSha        String
+  
+  summary          String       @db.Text
+  riskLevel        String       // low, medium, high
+  qualityScore     Int          @default(0) // 0 - 100
+  
+  issuesFound      Json         // Array of issues: { type, description, severity, file, line }
+  securityAlerts   Json         // Array of security issues
+  suggestions      Json         // Array of suggestions
+  testRecommendations Json?      // Array of test scenarios
+  
+  createdAt        DateTime     @default(now())
+}
+
+model Comment {
+  id               String       @id @default(uuid())
+  githubCommentId  Int          @unique
+  pullRequestId    String
+  pullRequest      PullRequest  @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+  
+  body             String       @db.Text
+  path             String?
+  position         Int?
+  commitId         String?
+  
+  createdAt        DateTime     @default(now())
+}
+
+model UsageLog {
+  id               String       @id @default(uuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  action           String       // pr_reviewed, comment_posted
+  providerUsed     String       // OPENAI, GROQ, GEMINI
+  tokensUsed       Int          @default(0)
+  
+  createdAt        DateTime     @default(now())
+}
+
+model WebhookEvent {
+  id               String       @id @default(uuid())
+  githubEventId    String       @unique
+  eventType        String       // pull_request, installation, etc.
+  action           String?      // opened, synchronize, created, etc.
+  payload          Json
+  processed        Boolean      @default(false)
+  error            String?      @db.Text
+  
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}

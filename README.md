@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PRSense AI 🚀
 
-## Getting Started
+Your AI Code Review Teammate. Automated PR summaries, bug detection, security checks, and actionable review comments directly inside GitHub.
 
-First, run the development server:
+## Overview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+PRSense AI is a production-grade SaaS web application that acts as an intelligent GitHub Pull Request Review Bot (similar to CodeRabbit). It analyzes code changes using advanced AI models (GPT-4o, Gemini 1.5 Pro) and posts valuable feedback directly to GitHub PRs.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Core Features
+- **AI PR Summaries**: Short human-readable summaries of what changed.
+- **Bug Detection**: Catches null pointers, infinite loops, and logic errors.
+- **Security Checks**: Identifies hardcoded secrets and SQL injection risks.
+- **Refactoring Advice**: Provides actionable suggestions to improve code modularity.
+- **Test Recommendations**: Generates test scenarios based on changes.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
+- **Frontend**: Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Framer Motion
+- **Backend**: Next.js API Routes, GitHub App Integration, Webhooks handling
+- **Database**: PostgreSQL with Prisma ORM
+- **Authentication**: Clerk
+- **AI**: Pluggable providers (OpenAI, Groq, Gemini)
+- **Charts**: Recharts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup Guide
 
-## Learn More
+### Prerequisites
+- Node.js 18+
+- PostgreSQL database
+- Clerk Account
+- GitHub App Configuration
+- OpenAI / Groq / Gemini API Keys
 
-To learn more about Next.js, take a look at the following resources:
+### Installation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/yourusername/prsense-ai.git
+   cd prsense-ai
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-## Deploy on Vercel
+3. **Environment Setup**
+   Copy `.env.example` to `.env` and fill in your keys:
+   ```bash
+   cp .env.example .env
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. **Database Migration**
+   Run Prisma migrations to set up your PostgreSQL database:
+   ```bash
+   npx prisma migrate dev --name init
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+5. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Deployment
+
+PRSense AI is optimized for Vercel deployment.
+1. Push your code to GitHub.
+2. Import the project in Vercel.
+3. Add all the Environment Variables from your `.env` file to Vercel.
+4. Deploy!
+
+For the backend webhooks, ensure you expose your endpoint (`/api/webhooks/github`) publicly or use Ngrok/Localtunnel for local webhook testing.
+
+---
+
+*Designed with a focus on premium modern aesthetic (dark mode first, glassmorphism, Recharts, Framer Motion).*
