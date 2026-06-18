@@ -21,6 +21,10 @@ PRSense AI is a production-grade SaaS web application that acts as an intelligen
 - **AI**: Pluggable providers (OpenAI, Groq, Gemini)
 - **Charts**: Recharts
 
+  <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/d4edd925-1266-4d52-991d-769e22fea40f" />
+
+
+
 ## Setup Guide
 
 ### Prerequisites
